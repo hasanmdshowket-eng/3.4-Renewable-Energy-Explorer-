@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renewable Energy Explorer Simulator</title>
+    <!-- Tailwind CSS for rapid UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --academic-red: #990000;
+            --academic-red-light: #cc0000;
+            --pure-white: #ffffff;
+            --off-white: #f4f4f5;
+        }
+        
+        body {
+            /* Forcing Times New Roman for the academic aesthetic */
+            font-family: "Times New Roman", Times, serif !important;
+            background-color: #2d0000;
+            background-image: radial-gradient(circle at center, #5a0000 0%, #1a0000 100%);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Simulating a mobile device screen */
+        .app-container {
+            width: 100%;
+            max-width: 414px; /* iPhone Max width */
+            height: 896px;
+            max-height: 100vh;
+            background-color: var(--pure-white);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #111;
+            border-radius: 40px;
+        }
+
+        /* Scrollbar hiding for sleek app feel */
+        .scrollable-content::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollable-content {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            flex-grow: 1;
+            overflow-y: auto;
+            background-color: var(--off-white);
+            padding-bottom: 90px; /* Space for nav bar */
+        }
+
+        /* Academic styling elements */
+        .academic-border { border: 2px solid var(--academic-red); }
+        .academic-text { color: var(--academic-red); }
+        .academic-bg { background-color: var(--academic-red); color: white; }
+        .nav-item.active {
+            color: var(--academic-red);
+            border-top: 3px solid var(--academic-red);
+            background-color: #fff0f0;
+        }
+
+        /* Transitions */
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: var(--academic-red);
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Top Status Bar & Header -->
+        <header class="academic-bg p-4 rounded-t-3xl shadow-md z-10 relative">
+            <div class="flex justify-between items-center mb-2">
+                <div class="text-[10px] font-bold tracking-widest text-red-200 border border-red-400 px-2 py-0.5 rounded">GRADE 9 PBL APP</div>
+                <!-- Bilingual Toggle Engine -->
+                <button id="langToggle" class="bg-white text-[#990000] px-3 py-1 rounded-full text-xs font-bold shadow-lg transition hover:bg-red-50 flex items-center gap-1 border-2 border-transparent active:border-red-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path></svg>
+                    <span id="langLabel">EN / TH</span>
+                </button>
+            </div>
+            <h1 class="text-2xl font-bold leading-tight tracking-tight drop-shadow-md" data-key="appTitle">Renewable Energy<br>Explorer v1.2</h1>
+        </header>
+
+        <!-- VIEW 1: INFO HUB -->
+        <main class="scrollable-content relative w-full h-full fade-in" id="view-hub">
+            <div class="p-4">
+                <h2 class="text-xl font-bold academic-text mb-4 border-b-2 border-red-200 pb-2 flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    <span data-key="hubTitle">Energy Information Hub</span>
+                </h2>
+                
+                <!-- Card 1: Solar -->
+                <div class="bg-white p-4 rounded-xl shadow-sm mb-4 academic-border border-l-4 hover:shadow-md transition">
+                    <h3 class="font-bold text-lg mb-1 flex items-center gap-2"><span class="text-yellow-500 text-xl">☀️</span> <span data-key="hubSolar">Solar PV</span></h3>
+                    <p class="text-sm text-gray-700 mb-3 leading-relaxed" data-key="hubSolarDesc">Converts light directly into electricity using semiconductor PV cells.</p>
+                    <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+                        <div class="bg-green-50 border border-green-100 p-2 rounded text-green-800"><b data-key="pros">Pros:</b> <span data-key="hubSolarPro">Abundant in TH</span></div>
+                        <div class="bg-red-50 border border-red-100 p-2 rounded text-red-800"><b data-key="cons">Cons:</b> <span data-key="hubSolarCon">Intermittent</span></div>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-200 p-2 rounded text-xs font-bold text-gray-700 flex items-center gap-1">📍 <span data-key="hubSolarSite">Sirindhorn Floating Solar</span></div>
+                </div>
+
+                <!-- Card 2: Wind -->
+                <div class="bg-white p-4 rounded-xl shadow-sm mb-4 academic-border border-l-4 hover:shadow-md transition">
+                    <h3 class="font-bold text-lg mb-1 flex items-center gap-2"><span class="text-blue-400 text-xl">💨</span> <span data-key="hubWind">Wind Energy</span></h3>
+                    <p class="text-sm text-gray-700 mb-3 leading-relaxed" data-key="hubWindDesc">Turbines extract kinetic energy from moving wind streams.</p>
+                    <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+                        <div class="bg-green-50 border border-green-100 p-2 rounded text-green-800"><b data-key="pros">Pros:</b> <span data-key="hubWindPro">Zero emissions</span></div>
+                        <div class="bg-red-50 border border-red-100 p-2 rounded text-red-800"><b data-key="cons">Cons:</b> <span data-key="hubWindCon">Variable speeds</span></div>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-200 p-2 rounded text-xs font-bold text-gray-700 flex items-center gap-1">📍 <span data-key="hubWindSite">Huai Bong Wind Farm</span></div>
+                </div>
+
+                <!-- Card 3: Hydro -->
+                <div class="bg-white p-4 rounded-xl shadow-sm mb-4 academic-border border-l-4 hover:shadow-md transition">
+                    <h3 class="font-bold text-lg mb-1 flex items-center gap-2"><span class="text-blue-600 text-xl">💧</span> <span data-key="hubHydro">Hydropower</span></h3>
+                    <p class="text-sm text-gray-700 mb-3 leading-relaxed" data-key="hubHydroDesc">Falling reservoir water spins large mechanical turbine blades.</p>
+                    <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+                        <div class="bg-green-50 border border-green-100 p-2 rounded text-green-800"><b data-key="pros">Pros:</b> <span data-key="hubHydroPro">Reliable output</span></div>
+                        <div class="bg-red-50 border border-red-100 p-2 rounded text-red-800"><b data-key="cons">Cons:</b> <span data-key="hubHydroCon">Drought issues</span></div>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-200 p-2 rounded text-xs font-bold text-gray-700 flex items-center gap-1">📍 <span data-key="hubHydroSite">Bhumibol Dam (Tak)</span></div>
+                </div>
+
+                <!-- Card 4: Biomass -->
+                <div class="bg-white p-4 rounded-xl shadow-sm mb-4 academic-border border-l-4 hover:shadow-md transition">
+                    <h3 class="font-bold text-lg mb-1 flex items-center gap-2"><span class="text-orange-500 text-xl">🌾</span> <span data-key="hubBio">Biomass</span></h3>
+                    <p class="text-sm text-gray-700 mb-3 leading-relaxed" data-key="hubBioDesc">Burns agricultural organic wastes such as rice husks or bagasse.</p>
+                    <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+                        <div class="bg-green-50 border border-green-100 p-2 rounded text-green-800"><b data-key="pros">Pros:</b> <span data-key="hubBioPro">Supports farmers</span></div>
+                        <div class="bg-red-50 border border-red-100 p-2 rounded text-red-800"><b data-key="cons">Cons:</b> <span data-key="hubBioCon">Air particulates</span></div>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-200 p-2 rounded text-xs font-bold text-gray-700 flex items-center gap-1">📍 <span data-key="hubBioSite">Kanchanaburi Sugarcane Mill</span></div>
+                </div>
+
+                <!-- Card 5: Geothermal -->
+                <div class="bg-white p-4 rounded-xl shadow-sm mb-4 academic-border border-l-4 hover:shadow-md transition">
+                    <h3 class="font-bold text-lg mb-1 flex items-center gap-2"><span class="text-red-600 text-xl">🔥</span> <span data-key="hubGeo">Geothermal</span></h3>
+                    <p class="text-sm text-gray-700 mb-3 leading-relaxed" data-key="hubGeoDesc">Uses steam from deep underground hot reservoirs to drive generators.</p>
+                    <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+                        <div class="bg-green-50 border border-green-100 p-2 rounded text-green-800"><b data-key="pros">Pros:</b> <span data-key="hubGeoPro">Continuous baseload</span></div>
+                        <div class="bg-red-50 border border-red-100 p-2 rounded text-red-800"><b data-key="cons">Cons:</b> <span data-key="hubGeoCon">Geo-limited</span></div>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-200 p-2 rounded text-xs font-bold text-gray-700 flex items-center gap-1">📍 <span data-key="hubGeoSite">Fang Facility (Chiang Mai)</span></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- VIEW 2: MATH CALCULATOR & PIPELINE -->
+        <main class="scrollable-content relative w-full h-full hidden fade-in" id="view-calc">
+            <div class="p-4">
+                <h2 class="text-xl font-bold academic-text mb-4 border-b-2 border-red-200 pb-2 flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    <span data-key="calcTitle">Physics CO₂ Calculator</span>
+                </h2>
+
+                <!-- Input Section -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
+                    <label class="block text-sm font-bold text-gray-800 mb-2" data-key="calcInputLabel">Monthly Solar Energy Produced (S)</label>
+                    <div class="flex items-center gap-3 mb-3">
+                        <input type="number" id="kwhInput" class="w-full border-2 border-gray-300 rounded-lg p-2 focus:outline-none focus:border-[#990000] text-xl font-bold text-center" value="300" min="0">
+                        <span class="font-bold text-gray-500">kWh</span>
+                    </div>
+                    <input type="range" id="kwhSlider" class="w-full mb-1" min="10" max="2000" value="300" step="10">
+                    <p class="text-xs text-center mt-2 text-gray-500"><span data-key="gridFactorText">Fixed Grid Emission Factor:</span> <b class="text-[#990000]">0.50 kg CO₂ / kWh</b></p>
+                </div>
+
+                <!-- Live Computational Steps Breakdown (NEW FEATURE) -->
+                <h3 class="font-bold text-gray-700 mb-2 text-sm uppercase tracking-wider" data-key="calcStepsTitle">Live App Logic Pipeline</h3>
+                <div class="bg-gray-900 rounded-xl shadow-inner p-4 mb-4 font-mono text-sm text-green-400 overflow-hidden relative">
+                    <div class="absolute top-0 right-0 bg-gray-800 px-2 py-1 text-[10px] text-gray-400 rounded-bl-lg">MIT Blocks</div>
+                    <p class="mb-1"><span class="text-blue-400">let</span> S = <span id="stepS" class="text-white font-bold">300</span>;</p>
+                    <p class="mb-1"><span class="text-blue-400">let</span> grid_factor = <span class="text-yellow-300">0.50</span>;</p>
+                    <p class="mb-1 text-gray-400 border-l-2 border-gray-600 pl-2 my-2 italic" data-key="calcStepMonth">/* Calculate Monthly Output */</p>
+                    <p class="mb-1"><span class="text-blue-400">let</span> monthly = S * grid_factor;</p>
+                    <p class="mb-1 text-white">>> <span id="stepM" class="font-bold text-green-300">150.00</span> kg CO₂</p>
+                    <p class="mb-1 text-gray-400 border-l-2 border-gray-600 pl-2 my-2 italic" data-key="calcStepYear">/* Calculate Yearly Loop */</p>
+                    <p class="mb-1"><span class="text-blue-400">let</span> yearly = monthly * <span class="text-yellow-300">12</span>;</p>
+                    <p class="mb-1 text-white">>> <span id="stepY" class="font-bold text-green-300">1800.00</span> kg CO₂</p>
+                </div>
+
+                <!-- Final Output Display -->
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div class="bg-red-50 border-2 border-red-100 p-3 rounded-xl text-center shadow-sm">
+                        <div class="text-xs text-red-800 uppercase font-bold mb-1" data-key="calcMonthly">Monthly Saved</div>
+                        <div class="text-2xl font-bold text-[#990000]" id="resMonthly">150.0</div>
+                        <div class="text-[10px] text-gray-500 font-bold">kg CO₂</div>
+                    </div>
+                    <div class="academic-bg p-3 rounded-xl text-center shadow-md">
+                        <div class="text-xs text-red-200 uppercase font-bold mb-1" data-key="calcYearly">Yearly Saved</div>
+                        <div class="text-2xl font-bold text-white" id="resYearly">1800.0</div>
+                        <div class="text-[10px] text-red-200 font-bold">kg CO₂</div>
+                    </div>
+                </div>
+
+                <!-- Equivalents -->
+                <h3 class="font-bold text-gray-700 mb-2 text-sm uppercase tracking-wider" data-key="calcImpact">Environmental Equivalents</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-green-50 p-3 rounded-xl border border-green-200 text-center flex flex-col justify-center shadow-sm">
+                        <div class="text-2xl mb-1 drop-shadow-sm">🌲</div>
+                        <div class="font-bold text-green-800 text-xl" id="resTrees">82</div>
+                        <div class="text-[11px] font-bold text-green-700 leading-tight" data-key="calcTrees">Trees Planted / Year</div>
+                    </div>
+                    <div class="bg-blue-50 p-3 rounded-xl border border-blue-200 text-center flex flex-col justify-center shadow-sm">
+                        <div class="text-2xl mb-1 drop-shadow-sm">🚗</div>
+                        <div class="font-bold text-blue-800 text-xl" id="resKm">7,200</div>
+                        <div class="text-[11px] font-bold text-blue-700 leading-tight" data-key="calcKm">Offset Car (km) / Year</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- VIEW 3: DIAGNOSTIC QUIZ -->
+        <main class="scrollable-content relative w-full h-full hidden fade-in" id="view-quiz">
+            <div class="p-4">
+                <h2 class="text-xl font-bold academic-text mb-4 border-b-2 border-red-200 pb-2 flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span data-key="quizTitle">Diagnostic Quiz Engine</span>
+                </h2>
+
+                <div class="flex justify-between items-center mb-4 bg-white border border-gray-200 shadow-sm p-3 rounded-xl">
+                    <div class="font-bold text-gray-800 text-lg"><span data-key="quizScore">Score</span>: <span id="quizScoreVal" class="text-[#990000] text-2xl">0</span> <span class="text-sm text-gray-400">/ 5</span></div>
+                    <button id="btnRestartQuiz" class="text-sm bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg font-bold transition shadow-sm" data-key="quizRestart">Restart</button>
+                </div>
+
+                <div id="quizContainer" class="bg-white p-5 rounded-xl shadow-md border-t-4 border-[#990000] min-h-[300px]">
+                    <!-- Quiz Content dynamically injected via JS -->
+                </div>
+            </div>
+        </main>
+
+        <!-- VIEW 4: CITE AI -->
+        <main class="scrollable-content relative w-full h-full hidden fade-in" id="view-cite">
+            <div class="p-4">
+                <h2 class="text-xl font-bold academic-text mb-4 border-b-2 border-red-200 pb-2 flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    <span data-key="citeTitle">AI Citation Builder</span>
+                </h2>
+                
+                <p class="text-xs text-gray-600 mb-4" data-key="citeSub">Use this tool to generate standardized academic citations for your Grade 9 Portfolio when using AI tools for code or design.</p>
+
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-4">
+                    <label class="block text-sm font-bold text-gray-800 mb-1" data-key="citeTool">1. Select AI Platform</label>
+                    <select id="citeSelect" class="w-full border-2 border-gray-300 rounded-lg p-2 mb-4 bg-gray-50 focus:outline-none focus:border-[#990000] font-bold text-gray-700">
+                        <option value="ChatGPT (OpenAI)">ChatGPT (OpenAI)</option>
+                        <option value="Gemini (Google)">Gemini (Google)</option>
+                        <option value="Canva Magic Design">Canva Magic Design</option>
+                    </select>
+
+                    <label class="block text-sm font-bold text-gray-800 mb-1" data-key="citeAsset">2. Target Asset Created</label>
+                    <input type="text" id="citeAssetInput" class="w-full border-2 border-gray-300 rounded-lg p-2 mb-4 focus:outline-none focus:border-[#990000]" placeholder="e.g. Solar vector icon, CSS styling">
+
+                    <label class="block text-sm font-bold text-gray-800 mb-1" data-key="citePrompt">3. Exact Prompt Used</label>
+                    <textarea id="citePromptInput" class="w-full border-2 border-gray-300 rounded-lg p-2 mb-4 h-24 focus:outline-none focus:border-[#990000] text-sm leading-relaxed" placeholder="e.g. 'Generate a brief bilingual description of solar photovoltaic cells...'"></textarea>
+
+                    <button id="btnGenerateCite" class="w-full academic-bg text-white font-bold py-3 rounded-lg hover:bg-red-800 transition shadow-md active:transform active:scale-95 flex justify-center items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                        <span data-key="citeBtn">Build Academic Citation</span>
+                    </button>
+                </div>
+
+                <div class="bg-yellow-50 border-2 border-yellow-400 p-4 rounded-xl shadow-sm hidden fade-in" id="citeOutputBox">
+                    <p class="font-bold text-sm text-yellow-800 mb-2 uppercase tracking-wide border-b border-yellow-200 pb-1" data-key="citeResult">Formatted Output</p>
+                    <p id="citeResultText" class="text-sm font-mono text-gray-800 break-words mb-4 bg-white p-3 rounded border border-yellow-200 leading-relaxed"></p>
+                    <button id="btnCopyCite" class="w-full bg-yellow-400 text-yellow-900 py-2 text-sm font-bold rounded-lg shadow hover:bg-yellow-500 transition active:scale-95" data-key="citeCopy">Copy to Portfolio</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="absolute bottom-0 w-full bg-white border-t border-gray-200 flex justify-around p-1 pb-6 z-20 shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.05)]">
+            <button class="nav-item active flex flex-col items-center p-2 w-1/4 transition rounded-lg mx-1 mt-1" data-target="view-hub">
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                <span class="text-[10px] font-bold" data-key="navHub">Hub</span>
+            </button>
+            <button class="nav-item flex flex-col items-center p-2 w-1/4 transition text-gray-500 rounded-lg mx-1 mt-1" data-target="view-calc">
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                <span class="text-[10px] font-bold" data-key="navCalc">Math</span>
+            </button>
+            <button class="nav-item flex flex-col items-center p-2 w-1/4 transition text-gray-500 rounded-lg mx-1 mt-1" data-target="view-quiz">
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>
+                <span class="text-[10px] font-bold" data-key="navQuiz">Quiz</span>
+            </button>
+            <button class="nav-item flex flex-col items-center p-2 w-1/4 transition text-gray-500 rounded-lg mx-1 mt-1" data-target="view-cite">
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                <span class="text-[10px] font-bold" data-key="navCite">Cite AI</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // --- 1. GLOBAL STATE & EXTENDED BILINGUAL DICTIONARY ---
+        let currentLang = 'en';
+
+        const dictionary = {
+            'en': {
+                appTitle: "Renewable Energy<br>Explorer v1.2",
+                navHub: "Hub", navCalc: "Math", navQuiz: "Quiz", navCite: "Cite AI",
+                hubTitle: "Energy Information Hub",
+                pros: "Pros:", cons: "Cons:",
+                hubSolar: "Solar PV", hubSolarDesc: "Converts light directly into electricity using semiconductor PV cells.", hubSolarPro: "Abundant in TH", hubSolarCon: "Intermittent output", hubSolarSite: "Sirindhorn Floating Solar",
+                hubWind: "Wind Energy", hubWindDesc: "Turbines extract kinetic energy from moving wind streams.", hubWindPro: "Zero fuel emissions", hubWindCon: "Variable wind speed", hubWindSite: "Huai Bong Wind Farm",
+                hubHydro: "Hydropower", hubHydroDesc: "Falling reservoir water spins large mechanical turbine blades.", hubHydroPro: "Reliable output", hubHydroCon: "Tectonic & drought issues", hubHydroSite: "Bhumibol Dam (Tak)",
+                hubBio: "Biomass", hubBioDesc: "Burns agricultural organic wastes such as rice husks or bagasse.", hubBioPro: "Supports local farmers", hubBioCon: "Air particulate concerns", hubBioSite: "Kanchanaburi Sugarcane Mill",
+                hubGeo: "Geothermal", hubGeoDesc: "Uses steam from deep underground hot reservoirs to drive generators.", hubGeoPro: "Continuous baseload", hubGeoCon: "Geographically limited", hubGeoSite: "Fang Facility (Chiang Mai)",
+                calcTitle: "Physics CO₂ Calculator", calcInputLabel: "Monthly Solar Energy Produced (S)", gridFactorText: "Fixed Grid Emission Factor:",
+                calcStepsTitle: "Live App Logic Pipeline", calcStepMonth: "/* Calculate Monthly Output */", calcStepYear: "/* Calculate Yearly Loop */",
+                calcMonthly: "Monthly Saved", calcYearly: "Yearly Saved", calcImpact: "Environmental Equivalents", calcTrees: "Trees Planted / Year", calcKm: "Offset Car (km) / Year",
+                quizTitle: "Diagnostic Quiz Engine", quizScore: "Score", quizRestart: "Restart", quizNext: "Next Question", quizFinish: "Simulation Complete!", quizFeedbackCorr: "Correct!", quizFeedbackInc: "Incorrect.",
+                citeTitle: "AI Citation Builder", citeSub: "Generate standardized academic citations for your Grade 9 Portfolio when using AI tools.", citeTool: "1. Select AI Platform", citeAsset: "2. Target Asset Created", citePrompt: "3. Exact Prompt Used", citeBtn: "Build Academic Citation", citeResult: "Formatted Output", citeCopy: "Copy to Portfolio"
+            },
+            'th': {
+                appTitle: "ระบบสำรวจพลังงาน<br>หมุนเวียน v1.2",
+                navHub: "ความรู้", navCalc: "คำนวณ", navQuiz: "ควิซ", navCite: "อ้างอิง AI",
+                hubTitle: "คลังข้อมูลพลังงาน",
+                pros: "ข้อดี:", cons: "ข้อจำกัด:",
+                hubSolar: "พลังงานแสงอาทิตย์", hubSolarDesc: "แปลงแสงเป็นไฟฟ้าโดยตรงผ่านเซลล์เซมิคอนดักเตอร์", hubSolarPro: "มีมากในไทย", hubSolarCon: "ผลิตได้ไม่ต่อเนื่อง", hubSolarSite: "โซลาร์เซลล์ลอยน้ำ สิรินธร",
+                hubWind: "พลังงานลม", hubWindDesc: "กังหันดึงพลังงานจลน์จากกระแสลมที่เคลื่อนที่", hubWindPro: "ไม่มีการปล่อยคาร์บอน", hubWindCon: "ความเร็วลมไม่คงที่", hubWindSite: "ทุ่งกังหันลม ห้วยบง",
+                hubHydro: "พลังงานน้ำ", hubHydroDesc: "น้ำจากเขื่อนหมุนใบพัดเครื่องกำเนิดไฟฟ้าเพื่อผลิตกระแส", hubHydroPro: "พลังงานเสถียร", hubHydroCon: "ปัญหาแผ่นดินไหวและภัยแล้ง", hubHydroSite: "เขื่อนภูมิพล (ตาก)",
+                hubBio: "พลังงานชีวมวล", hubBioDesc: "เผาเศษวัสดุการเกษตรอินทรีย์ เช่น แกลบ หรือ กากน้ำตาล", hubBioPro: "สนับสนุนเกษตรกร", hubBioCon: "กังวลเรื่องฝุ่นละออง", hubBioSite: "โรงงานน้ำตาลกาญจนบุรี",
+                hubGeo: "พลังงานความร้อนใต้พิภพ", hubGeoDesc: "ใช้ไอน้ำจากแหล่งน้ำพุร้อนใต้ดินลึกเพื่อขับเคลื่อนเครื่องกำเนิดไฟฟ้า", hubGeoPro: "พลังงานฐานต่อเนื่อง", hubGeoCon: "จำกัดพื้นที่ทางภูมิศาสตร์", hubGeoSite: "โรงไฟฟ้าฝาง (เชียงใหม่)",
+                calcTitle: "ระบบคำนวณฟิสิกส์ CO₂", calcInputLabel: "พลังงานแสงอาทิตย์รายเดือน (S)", gridFactorText: "ค่าสัมประสิทธิ์มลพิษฐานของไทย:",
+                calcStepsTitle: "การทำงานของลอจิกโค้ด", calcStepMonth: "/* คำนวณผลลัพธ์รายเดือน */", calcStepYear: "/* คำนวณลูปรายปี */",
+                calcMonthly: "ลดคาร์บอน (เดือน)", calcYearly: "ลดคาร์บอน (ปี)", calcImpact: "เทียบเท่าผลกระทบสิ่งแวดล้อม", calcTrees: "เทียบเท่าปลูกต้นไม้ / ปี", calcKm: "ชดเชยการขับรถ (กม.) / ปี",
+                quizTitle: "ระบบทดสอบวินิจฉัย", quizScore: "คะแนน", quizRestart: "เริ่มใหม่", quizNext: "ข้อถัดไป", quizFinish: "จบการจำลองทดสอบ!", quizFeedbackCorr: "ถูกต้อง!", quizFeedbackInc: "ไม่ถูกต้อง.",
+                citeTitle: "ตัวช่วยจัดข้อเขียนอ้างอิง AI", citeSub: "ใช้เครื่องมือนี้สร้างบรรณานุกรมมาตรฐานสำหรับส่งพอร์ตโฟลิโอ ม.3 เมื่อใช้ AI ช่วยทำงาน", citeTool: "1. เลือกแพลตฟอร์ม AI", citeAsset: "2. สินทรัพย์ที่จัดสร้าง", citePrompt: "3. คำสั่ง (Prompt) ที่ใช้เป๊ะๆ", citeBtn: "สร้างบรรณานุกรมวิชาการ", citeResult: "ผลลัพธ์พร้อมคัดลอก", citeCopy: "คัดลอกลงพอร์ตโฟลิโอ"
+            }
+        };
+
+        // --- 2. BILINGUAL TOGGLE LOGIC ---
+        const btnToggle = document.getElementById('langToggle');
+        
+        function updateLanguage() {
+            const elements = document.querySelectorAll('[data-key]');
+            elements.forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (dictionary[currentLang][key]) {
+                    el.innerHTML = dictionary[currentLang][key];
+                }
+            });
+            
+            // Re-render components that rely on state
+            if (quizState.showingFeedback) {
+                renderFeedback(quizState.lastSelected); 
+            } else {
+                renderQuiz();
+            }
+        }
+
+        btnToggle.addEventListener('click', () => {
+            currentLang = currentLang === 'en' ? 'th' : 'en';
+            btnToggle.classList.add('scale-90');
+            setTimeout(() => btnToggle.classList.remove('scale-90'), 150);
+            updateLanguage();
+        });
+
+        // --- 3. NAVIGATION LOGIC ---
+        const navItems = document.querySelectorAll('.nav-item');
+        const views = document.querySelectorAll('main');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetId = item.getAttribute('data-target');
+                
+                navItems.forEach(nav => {
+                    nav.classList.remove('active', 'text-[#990000]', 'bg-[#fff0f0]');
+                    nav.classList.add('text-gray-500');
+                    nav.style.borderTop = "none";
+                });
+                item.classList.add('active', 'text-[#990000]', 'bg-[#fff0f0]');
+                item.style.borderTop = "3px solid #990000";
+
+                views.forEach(view => {
+                    view.classList.add('hidden');
+                    view.classList.remove('fade-in');
+                });
+                const targetView = document.getElementById(targetId);
+                targetView.classList.remove('hidden');
+                void targetView.offsetWidth; // trigger reflow
+                targetView.classList.add('fade-in');
+            });
+        });
+
+        // --- 4. CO2 PHYSICS CALCULATOR & PIPELINE LOGIC ---
+        const kwhInput = document.getElementById('kwhInput');
+        const kwhSlider = document.getElementById('kwhSlider');
+        const resMonthly = document.getElementById('resMonthly');
+        const resYearly = document.getElementById('resYearly');
+        const resTrees = document.getElementById('resTrees');
+        const resKm = document.getElementById('resKm');
+        
+        // Pipeline UI Elements
+        const stepS = document.getElementById('stepS');
+        const stepM = document.getElementById('stepM');
+        const stepY = document.getElementById('stepY');
+
+        const GRID_FACTOR = 0.50;
+
+        function calculatePhysics() {
+            let s = parseFloat(kwhInput.value) || 0;
+            
+            // Math Execution
+            let monthlyCO2 = s * GRID_FACTOR;
+            let yearlyCO2 = monthlyCO2 * 12;
+            let treesPlanted = yearlyCO2 / 22; 
+            let kmOffset = yearlyCO2 / 0.25;
+
+            // UI Updates - Results
+            resMonthly.innerText = monthlyCO2.toFixed(1);
+            resYearly.innerText = yearlyCO2.toFixed(1);
+            resTrees.innerText = Math.round(treesPlanted).toLocaleString();
+            resKm.innerText = Math.round(kmOffset).toLocaleString();
+            
+            // UI Updates - Pipeline Tracker
+            stepS.innerText = s;
+            stepM.innerText = monthlyCO2.toFixed(2);
+            stepY.innerText = yearlyCO2.toFixed(2);
+        }
+
+        kwhInput.addEventListener('input', (e) => {
+            kwhSlider.value = e.target.value;
+            calculatePhysics();
+        });
+        kwhSlider.addEventListener('input', (e) => {
+            kwhInput.value = e.target.value;
+            calculatePhysics();
+        });
+
+        // --- 5. ENHANCED DIAGNOSTIC AUTO-QUIZ (5 Questions) ---
+        let currentQuestion = 0;
+        let score = 0;
+        let quizState = { showingFeedback: false, lastSelected: null };
+        
+        const quizData = [
+            {
+                q: { en: "Which resource uses semiconductor cells to convert light directly to electricity?", th: "ทรัพยากรใดใช้เซลล์เซมิคอนดักเตอร์เพื่อแปลงแสงเป็นไฟฟ้าโดยตรง?" },
+                opts: { en: ["A. Hydro", "B. Biomass", "C. Solar PV", "D. Wind"], th: ["A. พลังงานน้ำ", "B. ชีวมวล", "C. พลังงานแสงอาทิตย์", "D. พลังงานลม"] },
+                answer: 2,
+                exp: { en: "Solar Photovoltaic (PV) cells absorb sunlight and excite electrons to create a direct current.", th: "เซลล์แสงอาทิตย์ (PV) ดูดซับแสงแดดและกระตุ้นอิเล็กตรอนเพื่อสร้างกระแสตรง" }
+            },
+            {
+                q: { en: "What is the specific Grid Emission Factor used for Thailand in this project?", th: "ค่าสัมประสิทธิ์มลพิษฐานของไทยที่ใช้ในโครงงานนี้คือเท่าใด?" },
+                opts: { en: ["A. 0.35", "B. 0.50", "C. 0.75", "D. 1.00"], th: ["A. 0.35", "B. 0.50", "C. 0.75", "D. 1.00"] },
+                answer: 1,
+                exp: { en: "Thailand's 2024 grid factor is 0.50 kg CO₂ per kWh produced.", th: "ค่าสัมประสิทธิ์ของไทยปี 2024 คือ 0.50 กก. CO₂ ต่อ kWh ที่ผลิตได้" }
+            },
+            {
+                q: { en: "Which renewable energy type is associated with the Bhumibol Dam?", th: "พลังงานหมุนเวียนประเภทใดมีความเกี่ยวข้องกับเขื่อนภูมิพล?" },
+                opts: { en: ["A. Hydropower", "B. Geothermal", "C. Solar PV", "D. Biomass"], th: ["A. พลังงานน้ำ", "B. ความร้อนใต้พิภพ", "C. พลังงานแสงอาทิตย์", "D. ชีวมวล"] },
+                answer: 0,
+                exp: { en: "The Bhumibol Dam in Tak province uses falling water to spin mechanical turbines.", th: "เขื่อนภูมิพลในจังหวัดตากใช้น้ำที่ตกลงมาหมุนกังหันกล" }
+            },
+            {
+                q: { en: "If your monthly solar savings is 100 kg CO₂, what is the yearly savings?", th: "หากคุณลดคาร์บอนรายเดือนได้ 100 กก. CO₂ ค่าลดคาร์บอนรายปีคือเท่าใด?" },
+                opts: { en: ["A. 500 kg", "B. 1000 kg", "C. 1200 kg", "D. 2400 kg"], th: ["A. 500 กก.", "B. 1000 กก.", "C. 1200 กก.", "D. 2400 กก."] },
+                answer: 2,
+                exp: { en: "Yearly = Monthly * 12. Therefore, 100 * 12 = 1200 kg CO₂.", th: "รายปี = รายเดือน * 12 ดังนั้น 100 * 12 = 1200 กก. CO₂" }
+            },
+            {
+                q: { en: "Which energy source burns agricultural organic wastes like rice husks?", th: "แหล่งพลังงานใดเผาเศษวัสดุการเกษตรอินทรีย์ เช่น แกลบ?" },
+                opts: { en: ["A. Geothermal", "B. Biomass", "C. Wind", "D. Solar"], th: ["A. ความร้อนใต้พิภพ", "B. ชีวมวล", "C. พลังงานลม", "D. พลังงานแสงอาทิตย์"] },
+                answer: 1,
+                exp: { en: "Biomass utilizes organic waste to generate heat and electricity, supporting local farmers.", th: "ชีวมวลใช้ขยะอินทรีย์เพื่อสร้างความร้อนและไฟฟ้า ซึ่งช่วยสนับสนุนเกษตรกรในท้องถิ่น" }
+            }
+        ];
+
+        function renderQuiz() {
+            quizState.showingFeedback = false;
+            const container = document.getElementById('quizContainer');
+            
+            if (currentQuestion >= quizData.length) {
+                container.innerHTML = `
+                    <div class="text-center py-8 fade-in">
+                        <div class="text-5xl mb-4">🎓</div>
+                        <h3 class="font-bold text-2xl text-[#990000] mb-2">${dictionary[currentLang].quizFinish}</h3>
+                        <p class="text-gray-600 text-lg">${currentLang === 'en' ? `You scored ${score} out of ${quizData.length}` : `คุณได้คะแนน ${score} จาก ${quizData.length}`}</p>
+                        <div class="mt-6 w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                            <div class="bg-[#990000] h-full" style="width: ${(score/quizData.length)*100}%"></div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const qNode = quizData[currentQuestion];
+            let html = `
+                <div class="fade-in">
+                    <div class="text-xs text-red-500 mb-2 font-bold uppercase tracking-wider">${currentLang === 'en' ? 'Question' : 'คำถามที่'} ${currentQuestion + 1} / ${quizData.length}</div>
+                    <p class="font-bold text-gray-800 mb-5 text-lg leading-snug">${qNode.q[currentLang]}</p>
+                    <div class="space-y-3">
+            `;
+
+            qNode.opts[currentLang].forEach((opt, index) => {
+                html += `<button class="w-full text-left p-4 border-2 border-gray-200 rounded-xl hover:border-[#990000] hover:bg-red-50 transition font-bold text-gray-700 shadow-sm" onclick="handleAnswer(${index})">${opt}</button>`;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+            document.getElementById('quizScoreVal').innerText = score;
+        }
+
+        window.handleAnswer = function(selectedIndex) {
+            quizState.showingFeedback = true;
+            quizState.lastSelected = selectedIndex;
+            renderFeedback(selectedIndex);
+        }
+
+        function renderFeedback(selectedIndex) {
+            const container = document.getElementById('quizContainer');
+            const qNode = quizData[currentQuestion];
+            const isCorrect = selectedIndex === qNode.answer;
+            
+            if (isCorrect && !quizState.scored) {
+                score++;
+                quizState.scored = true; // prevent double scoring if language toggled during feedback
+            }
+
+            document.getElementById('quizScoreVal').innerText = score;
+
+            let html = `
+                <div class="fade-in">
+                    <div class="text-xs text-gray-500 mb-2 font-bold uppercase tracking-wider">${currentLang === 'en' ? 'Question' : 'คำถามที่'} ${currentQuestion + 1} / ${quizData.length}</div>
+                    <p class="font-bold text-gray-800 mb-5 text-lg leading-snug">${qNode.q[currentLang]}</p>
+                    <div class="space-y-3 mb-6">
+            `;
+
+            qNode.opts[currentLang].forEach((opt, index) => {
+                let btnClass = "w-full text-left p-4 border-2 rounded-xl font-bold opacity-50 cursor-not-allowed";
+                if (index === qNode.answer) {
+                    btnClass = "w-full text-left p-4 border-2 border-green-500 bg-green-50 text-green-800 rounded-xl font-bold shadow-sm relative";
+                    opt += ` <span class="absolute right-4">✓</span>`;
+                } else if (index === selectedIndex) {
+                    btnClass = "w-full text-left p-4 border-2 border-red-500 bg-red-50 text-red-800 rounded-xl font-bold shadow-sm relative";
+                    opt += ` <span class="absolute right-4">✗</span>`;
+                }
+                html += `<button class="${btnClass}" disabled>${opt}</button>`;
+            });
+
+            // Diagnostic Explanation Box
+            const feedbackTitle = isCorrect ? dictionary[currentLang].quizFeedbackCorr : dictionary[currentLang].quizFeedbackInc;
+            const feedbackColor = isCorrect ? "text-green-700" : "text-red-700";
+            const feedbackBg = isCorrect ? "bg-green-100 border-green-300" : "bg-red-100 border-red-300";
+
+            html += `
+                    </div>
+                    <div class="${feedbackBg} border p-4 rounded-xl mb-4 shadow-sm fade-in">
+                        <h4 class="font-bold ${feedbackColor} mb-1">${feedbackTitle}</h4>
+                        <p class="text-sm text-gray-800">${qNode.exp[currentLang]}</p>
+                    </div>
+                    <button class="w-full academic-bg text-white font-bold py-3 rounded-xl shadow-md hover:bg-red-800 transition" onclick="nextQuestion()">${dictionary[currentLang].quizNext}</button>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        window.nextQuestion = function() {
+            quizState.scored = false;
+            currentQuestion++;
+            renderQuiz();
+        }
+
+        document.getElementById('btnRestartQuiz').addEventListener('click', () => {
+            currentQuestion = 0;
+            score = 0;
+            quizState = { showingFeedback: false, lastSelected: null, scored: false };
+            renderQuiz();
+        });
+
+        // --- 6. AI CITATION BUILDER LOGIC ---
+        document.getElementById('btnGenerateCite').addEventListener('click', () => {
+            const tool = document.getElementById('citeSelect').value;
+            const asset = document.getElementById('citeAssetInput').value || "[Target Asset]";
+            const prompt = document.getElementById('citePromptInput').value || "[Your prompt text]";
+            
+            const dateStr = new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' });
+            const citationString = `[${tool}] was leveraged on ${dateStr} to synthesize [${asset}]. Prompt used: "${prompt}"`;
+            
+            document.getElementById('citeResultText').innerText = citationString;
+            document.getElementById('citeOutputBox').classList.remove('hidden');
+        });
+
+        document.getElementById('btnCopyCite').addEventListener('click', () => {
+            const text = document.getElementById('citeResultText').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                const btn = document.getElementById('btnCopyCite');
+                const originalText = btn.innerText;
+                btn.innerText = currentLang === 'en' ? "Copied to Portfolio!" : "คัดลอกลงพอร์ตแล้ว!";
+                btn.classList.replace('bg-yellow-400', 'bg-green-400');
+                btn.classList.replace('text-yellow-900', 'text-green-900');
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.classList.replace('bg-green-400', 'bg-yellow-400');
+                    btn.classList.replace('text-green-900', 'text-yellow-900');
+                }, 2000);
+            } catch (err) {
+                console.error('Failed to copy', err);
+            }
+            document.body.removeChild(textarea);
+        });
+
+        // Initialize App
+        updateLanguage();
+        calculatePhysics();
+        renderQuiz();
+
+    </script>
+</body>
+</html>
